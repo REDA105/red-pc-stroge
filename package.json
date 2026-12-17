@@ -1,0 +1,13 @@
+{
+  "name": "red-pc-stroge",
+  "version": "2.0.0",
+  "description": "RED Pc Stroge — REDA Cloud Unlimited arayüzlü, tarayıcısız yerleşik WebView2 masaüstü disk alan analizi, otomatik yönetici ve otomatik güncelleme destekli Windows uygulaması",
+  "type": "module",
+  "scripts": {
+    "build:exe": "powershell -ExecutionPolicy Bypass -File ./build-exe.ps1",
+    "build:setup": "powershell -ExecutionPolicy Bypass -File ./build-setup.ps1",
+    "build": "powershell -ExecutionPolicy Bypass -File ./build-setup.ps1",
+    "server": "node ./server.mjs",
+    "start": "node ./start.mjs"
+  }
+}
