@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#090b10">
+  <title>RED Pc Stroge</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+  <!-- Ephemeral Notification Stack -->
+  <div id="notify-stack" class="notify-stack" aria-live="polite"></div>
+
+  <!-- Floating Multi-Action Selection Bar -->
+  <div id="multi-action-bar" class="multi-action-bar hidden">
+    <span id="multi-count" class="multi-count-label">0 öğe seçildi</span>
+    <span class="multi-sep"></span>
+    <button id="multi-select-all" type="button" class="multi-bar-btn" style="color:var(--text-main);">Tümünü Seç</button>
+    <button id="multi-explorer" type="button" class="multi-bar-btn" style="color:var(--accent-text);">Gezginde Aç</button>
+    <button id="multi-recycle" type="button" class="multi-bar-btn" style="color:var(--amber);">Geri Dönüşüm</button>
+    <button id="multi-delete" type="button" class="multi-bar-btn" style="color:var(--red);">Kalıcı Sil</button>
+    <button id="multi-clear" type="button" class="icon-btn" style="width:30px;height:30px;" title="Seçimi Temizle" aria-label="Seçimi Temizle">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+
+  <!-- Right-Click Context Menu -->
+  <div id="context-menu" class="context-menu hidden" role="menu"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-sidebar-overlay" class="mobile-sidebar-overlay hidden"></div>
+
+  <div class="app-shell">
+    <!-- LEFT NAVIGATION SIDEBAR (REDA Cloud Unlimited Architecture) -->
+    <aside id="main-sidebar" class="app-sidebar" aria-label="Ana Menü">
+      <div class="sidebar-brand">
+        <div class="brand-lockup">
+          <div class="brand-logo">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="12" x2="2" y2="12"/>
+              <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+              <line x1="6" y1="16" x2="6.01" y2="16"/>
+              <line x1="10" y1="16" x2="10.01" y2="16"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">RED Pc Stroge</div>
+            <div class="brand-tag">
+              <span>Disk Analizi &amp; Temizlik</span>
+              <button id="brand-version-pill" type="button" class="brand-version-pill" title="Güncelleme Merkezini Aç">v2.0.0</button>
+            </div>
+          </div>
+        </div>
+        <button id="sidebar-close-btn" type="button" class="icon-btn mobile-only" aria-label="Menüyü Kapat">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Primary Scan CTA Row (mirrors REDA Cloud Upload Row) -->
+      <div class="sidebar-upload-wrap">
+        <div class="sidebar-upload-row">
+          <button id="btn-quick-scan" type="button" class="btn-upload-primary" title="C:\ Sürücüsünü Derinlemesine Tara">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/>
+            </svg>
+            <span id="btn-quick-scan-label">C:\ Tara</span>
+          </button>
+          <button id="btn-pick-folder" type="button" class="btn-upload-folder-zip" title="Bilgisayardan özel bir klasör seçip tara">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+            </svg>
+            <span>Klasör Seç</span>
+          </button>
+        </div>
+      </div>
+
+      <nav id="category-nav" class="sidebar-nav">
+        <div class="sidebar-section-primary">
+          <button type="button" data-view="overview" class="nav-item is-active">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <span>Genel Bakış</span>
+          </button>
+
+          <button type="button" data-view="explorer" class="nav-item">
+            <svg class="w-4 h-4" style="color:var(--accent-text);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+            </svg>
+            <span>Klasör Gezgini</span>
+          </button>
+
+          <button type="button" data-view="largest-files" class="nav-item">
+            <svg class="w-4 h-4" style="color:var(--rose);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/>
+            </svg>
+            <span>En Büyük Dosyalar</span>
+            <span id="badge-largest-files" class="nav-item-badge nav-badge-muted hidden">0</span>
+          </button>
+
+          <button type="button" data-view="largest-folders" class="nav-item">
+            <svg class="w-4 h-4" style="color:var(--amber);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><path d="M12 11v6"/><path d="m9 14 3-3 3 3"/>
+            </svg>
+            <span>Büyük Klasörler</span>
+            <span id="badge-largest-folders" class="nav-item-badge nav-badge-muted hidden">0</span>
+          </button>
+
+          <button type="button" data-view="cleanup" class="nav-item">
+            <svg class="w-4 h-4" style="color:var(--emerald);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+            <span>Akıllı Temizlik</span>
+            <span id="sidebar-junk-badge" class="nav-item-badge">...</span>
+          </button>
+        </div>
+
+        <!-- Drives Section (mirrors REDA Cloud Folders Section with List/Grid Toggle) -->
+        <div class="sidebar-section-folders">
+          <div class="nav-section-head">
+            <span class="nav-section-label">Sürücüler</span>
+            <div class="folder-head-actions">
+              <div class="folder-view-toggle" role="group" aria-label="Sürücü Görünümü">
+                <button id="btn-drive-view-grid" type="button" class="folder-view-btn" title="Izgara Görünümü" aria-pressed="false">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/>
+                  </svg>
+                </button>
+                <button id="btn-drive-view-list" type="button" class="folder-view-btn is-active" title="Liste Görünümü" aria-pressed="true">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+                  </svg>
+                </button>
+              </div>
+              <button id="btn-refresh-drives" type="button" class="nav-section-action" title="Sürücüleri Yenile">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div id="sidebar-drives" class="sidebar-folders is-list-view"></div>
+        </div>
+
+        <!-- Categories Section (exact REDA Cloud Unlimited color coding) -->
+        <div class="sidebar-section-categories">
+          <div class="nav-section-head">
+            <span class="nav-section-label">Dosya Türleri</span>
+          </div>
+
+          <button type="button" data-cat="video" class="nav-item">
+            <svg class="w-4 h-4" style="color:var(--violet);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>
+            </svg>
+            <span>Videolar</span>
+            <span id="cat-size-video" class="cat-size-tag"></span>
+          </button>
+
+          <button type="button" data-cat="image" class="nav-item">
+            <svg class="w-4 h-4" style="color:var(--rose);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+            </svg>
+            <span>Resimler</span>
+            <span id="cat-size-image" class="cat-size-tag"></span>
+          </button>
+
+          <button type="button" data-cat="archive" class="nav-item">
+            <svg class="w-4 h-4" style="color:#f97316;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>
+            </svg>
+            <span>Arşivler &amp; ISO</span>
+            <span id="cat-size-archive" class="cat-size-tag"></span>
+          </button>
+
+          <button type="button" data-cat="app" class="nav-item">
+            <svg class="w-4 h-4" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            </svg>
+            <span>Uygulama &amp; Veri</span>
+            <span id="cat-size-app" class="cat-size-tag"></span>
+          </button>
+
+          <button type="button" data-cat="audio" class="nav-item">
+            <svg class="w-4 h-4" style="color:var(--amber);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+            </svg>
+            <span>Müzikler</span>
+            <span id="cat-size-audio" class="cat-size-tag"></span>
+          </button>
+
+          <button type="button" data-cat="document" class="nav-item">
+            <svg class="w-4 h-4" style="color:var(--accent-text);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/>
+            </svg>
+            <span>Belgeler</span>
+            <span id="cat-size-document" class="cat-size-tag"></span>
+          </button>
+
+          <button type="button" data-cat="code" class="nav-item">
+            <svg class="w-4 h-4" style="color:var(--emerald);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+            </svg>
+            <span>Kod &amp; Projeler</span>
+            <span id="cat-size-code" class="cat-size-tag"></span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Bottom Storage Donut & Access Status Card (exact REDA Cloud Unlimited card) -->
+      <div class="sidebar-storage-card">
+        <div class="storage-card-head">
+          <div class="storage-card-title">
+            <svg class="w-4 h-4" style="color:var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>
+            </svg>
+            <span>Depolama</span>
+          </div>
+          <button id="sidebar-freed-tag" type="button" class="storage-cache-pill" title="Açılan Alan &amp; Temizlik Geçmişi">0 MB Açıldı</button>
+        </div>
+
+        <button id="btn-open-analytics" type="button" class="storage-chart-trigger" title="Gelişmiş Depolama Analitiği">
+          <span id="storage-donut-container" class="block"></span>
+        </button>
+
+        <button id="connection-pill" type="button" class="connection-pill is-connecting" title="Yönetici (Tam Erişim) Durumu — Tıklayarak Yönetici Moduna Geçin">
+          <span id="connection-dot" class="connection-dot"></span>
+          <span id="connection-status">BAĞLANIYOR...</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN ROUNDED WORKSPACE -->
+    <main class="app-main">
+      <header class="main-header">
+        <div class="header-left">
+          <button id="mobile-menu-btn" type="button" class="icon-btn mobile-only" aria-label="Menüyü Aç">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+            </svg>
+          </button>
+          <div class="search-box">
+            <svg class="w-4 h-4 search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input id="main-search" type="text" class="search-input" placeholder="Taranan diskte dosya, klasör veya uzantı (.mp4, .iso) ara..." autocomplete="off">
+            <button id="search-clear-btn" type="button" class="search-clear-btn hidden" aria-label="Aramayı Temizle">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+            <kbd class="kbd-pill desktop-only">Ctrl+K</kbd>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="btn-selection-mode" type="button" class="icon-btn" title="Çoklu Seçim Modu" aria-label="Çoklu Seçim">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="16" height="16" x="4" y="4" rx="2"/><path d="m9 12 2 2 4-4"/>
+            </svg>
+          </button>
+
+          <button id="btn-treemap-toggle" type="button" class="icon-btn is-active" title="Görsel Disk Haritası (Treemap)" aria-label="Görsel Disk Haritası">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 12h18"/><path d="M12 3v18"/>
+            </svg>
+          </button>
+
+          <button id="btn-header-cleanup" type="button" class="icon-btn icon-btn-emerald" title="Akıllı Temizlik" aria-label="Akıllı Temizlik">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+            <span id="junk-badge-count" class="badge-count hidden">0</span>
+          </button>
+
+          <button id="activity-toggle" type="button" class="icon-btn" title="Temizlik &amp; İşlem Geçmişi" aria-label="İşlem Geçmişi">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span id="activity-badge" class="badge-dot hidden"></span>
+          </button>
+
+          <button id="view-toggle" type="button" class="icon-btn" title="Görünüm (Liste / Izgara)" aria-label="Görünümü Değiştir">
+            <svg id="view-icon-grid" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/>
+            </svg>
+            <svg id="view-icon-list" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+            </svg>
+          </button>
+
+          <button id="btn-update-center" type="button" class="icon-btn" title="Güncelleme Merkezi (Otomatik Güncelleme)" aria-label="Güncelleme Merkezi">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span id="update-badge-dot" class="badge-dot hidden" style="background:var(--emerald);"></span>
+          </button>
+
+          <button id="theme-toggle" type="button" class="icon-btn" title="Tema Değiştir (Koyu / Açık)" aria-label="Tema Değiştir">
+            <svg id="theme-icon-sun" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+            </svg>
+            <svg id="theme-icon-moon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Scanning Banner -->
+      <div id="scan-banner" class="scan-banner hidden">
+        <div class="scan-banner-top">
+          <div class="scan-banner-left">
+            <div class="scan-pulse-ring"></div>
+            <div>
+              <div id="scan-banner-title" class="scan-banner-title">Disk taranıyor...</div>
+              <div id="scan-banner-path" class="scan-banner-path">Hazırlanıyor...</div>
+            </div>
+          </div>
+          <div class="scan-banner-stats">
+            <span id="scan-stat-bytes" class="scan-stat-pill">0 GB</span>
+            <span id="scan-stat-files" class="scan-stat-pill">0 dosya</span>
+            <span id="scan-stat-dirs" class="scan-stat-pill">0 klasör</span>
+            <button id="btn-cancel-scan" type="button" class="btn btn-danger-outline btn-sm">Durdur</button>
+          </div>
+        </div>
+        <div class="scan-progress-track">
+          <div class="scan-progress-bar"></div>
+        </div>
+      </div>
+
+      <div id="workspace-scroll" class="workspace-scroll">
+        <div class="workspace-head">
+          <div style="min-width:0;flex:1;">
+            <h1 id="page-title" class="page-title">Genel Bakış</h1>
+            <p id="page-subtitle" class="page-subtitle">Bilgisayar sürücüleri yükleniyor...</p>
+          </div>
+          <div class="workspace-controls">
+            <button id="btn-open-current-explorer" type="button" class="btn btn-secondary btn-sm hidden" title="Mevcut klasörü Windows Gezgini'nde aç">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+              <span>Gezginde Aç</span>
+            </button>
+            <div id="sort-pill-wrap" class="sort-pill">
+              <span>Sırala:</span>
+              <select id="sort-select" class="sort-select" aria-label="Sıralama Ölçütü">
+                <option value="size-desc" selected>Boyut (Büyükten Küçüğe)</option>
+                <option value="size-asc">Boyut (Küçükten Büyüğe)</option>
+                <option value="name-asc">İsim (A - Z)</option>
+                <option value="name-desc">İsim (Z - A)</option>
+                <option value="date-desc">En Yeni</option>
+                <option value="count-desc">Öğe Sayısı</option>
+              </select>
+            </div>
+            <button id="btn-refresh" type="button" class="btn-refresh" title="Yenile / Tekrar Tara" aria-label="Yenile">
+              <svg id="refresh-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Breadcrumb Trail (visible in Folder Explorer) -->
+        <div id="breadcrumb-bar" class="breadcrumb-bar hidden"></div>
+
+        <!-- Filter Chips Bar -->
+        <div id="filter-chips-bar" class="filter-bar hidden">
+          <button type="button" data-filter="all" class="filter-chip is-active">Tümü</button>
+          <button type="button" data-filter="folders" class="filter-chip">Sadece Klasörler</button>
+          <button type="button" data-filter="files" class="filter-chip">Sadece Dosyalar</button>
+          <button type="button" data-filter="gt1gb" class="filter-chip">&gt; 1 GB</button>
+          <button type="button" data-filter="gt100mb" class="filter-chip">&gt; 100 MB</button>
+          <button type="button" data-filter="video" class="filter-chip">Videolar</button>
+          <button type="button" data-filter="archive" class="filter-chip">Arşivler &amp; ISO</button>
+          <button type="button" data-filter="app" class="filter-chip">Uygulama &amp; Veri</button>
+        </div>
+
+        <!-- Interactive Visual Disk Map (Treemap) -->
+        <section id="treemap-section" class="treemap-card hidden" aria-label="Görsel Disk Haritası">
+          <div class="treemap-head">
+            <div class="treemap-title-wrap">
+              <span class="treemap-title">Görsel Alan Haritası</span>
+              <span id="treemap-sub" class="treemap-sub">En çok yer kaplayan öğeler — içine girmek için tıklayın</span>
+            </div>
+            <div id="treemap-hover-info" class="treemap-hover-info"></div>
+          </div>
+          <div id="treemap-canvas" class="treemap-canvas"></div>
+        </section>
+
+        <!-- Overview Dashboard (Drives + Quick Summary + Smart Cleanup Preview) -->
+        <section id="overview-section" class="overview-section"></section>
+
+        <!-- Main File / Folder List or Grid -->
+        <div id="fileGrid" class="file-list hidden"></div>
+
+        <!-- Smart Cleanup View -->
+        <section id="cleanup-section" class="cleanup-section hidden"></section>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-icon">
+            <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>
+            </svg>
+          </div>
+          <h3 id="empty-title" class="empty-title">Henüz Tarama Yapılmadı</h3>
+          <p id="empty-desc" class="empty-desc">Hangi dosya ve klasörlerin alan kapladığını görmek için sol menüden bir sürücü seçin veya C:\ Tara butonuna basın.</p>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;">
+            <button id="btn-empty-scan" type="button" class="btn btn-primary">C:\ Sürücüsünü Tara</button>
+            <button id="btn-empty-pick" type="button" class="btn btn-secondary">Klasör Seç</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT FILE / FOLDER INSPECTOR (REDA Cloud Unlimited Inspector) -->
+    <aside id="info-sidebar" class="info-sidebar hidden" aria-label="Öğe Detayları">
+      <div class="info-head">
+        <h2>Öğe Detayları</h2>
+        <button id="info-close" type="button" class="icon-btn" style="width:32px;height:32px;" aria-label="Detayları Kapat">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="info-body">
+        <div id="info-preview" class="info-preview-box"></div>
+        <h3 id="info-filename" class="info-filename">-</h3>
+        <div id="info-safety-pill" class="info-cache-pill hidden">Güvenli</div>
+
+        <button id="info-explorer-btn" type="button" class="btn btn-primary" style="width:100%;">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+          <span>Windows Gezgini'nde Aç</span>
+        </button>
+
+        <div class="info-meta-card">
+          <div class="info-meta-row">
+            <span class="info-meta-label">Tür</span>
+            <span id="info-type" class="info-meta-val">-</span>
+          </div>
+          <div class="info-meta-row">
+            <span class="info-meta-label">Boyut</span>
+            <span id="info-size" class="info-meta-val mono">-</span>
+          </div>
+          <div class="info-meta-row">
+            <span class="info-meta-label">Alan Payı</span>
+            <span id="info-share" class="info-meta-val mono">-</span>
+          </div>
+          <div class="info-meta-row" id="info-count-row">
+            <span class="info-meta-label">İçerik</span>
+            <span id="info-count" class="info-meta-val">-</span>
+          </div>
+          <div class="info-meta-row">
+            <span class="info-meta-label">Son Değişiklik</span>
+            <span id="info-date" class="info-meta-val">-</span>
+          </div>
+          <div class="info-path-block">
+            <span class="info-meta-label">Tam Konum</span>
+            <div id="info-path" class="info-path-value mono">-</div>
+          </div>
+        </div>
+
+        <div class="info-actions-grid">
+          <button id="info-open-btn" type="button" class="btn btn-secondary btn-sm">İçine Gir / Aç</button>
+          <button id="info-copy-btn" type="button" class="btn btn-secondary btn-sm">Yolu Kopyala</button>
+          <button id="info-scan-btn" type="button" class="btn btn-secondary btn-sm">Burayı Tara</button>
+          <button id="info-recycle-btn" type="button" class="btn btn-warning-outline btn-sm">Geri Dönüşüm</button>
+          <button id="info-delete-btn" type="button" class="btn btn-danger-outline btn-sm" style="grid-column:1 / -1;">Kalıcı Olarak Sil</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ACTIVITY & FREED SPACE DRAWER -->
+  <aside id="activity-drawer" class="activity-drawer" aria-label="İşlem Geçmişi">
+    <div class="info-head">
+      <div>
+        <h2>İşlem Geçmişi</h2>
+        <div id="activity-freed-summary" style="font-size:11.5px;color:var(--emerald);font-weight:700;margin-top:2px;">Bu oturumda 0 MB alan açıldı</div>
+      </div>
+      <button id="activity-close" type="button" class="icon-btn" style="width:32px;height:32px;" aria-label="Kapat">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div id="activity-list" class="activity-list">
+      <div class="activity-empty">Henüz bir temizlik veya silme işlemi yapılmadı.</div>
+    </div>
+  </aside>
+
+  <!-- DELETE CONFIRMATION MODAL -->
+  <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card is-wide">
+      <div class="modal-head">
+        <div>
+          <h3 id="delete-modal-title" class="modal-title">Silme Onayı</h3>
+          <p id="delete-modal-sub" class="modal-subtitle">Seçili öğeler silinecek</p>
+        </div>
+        <button id="delete-modal-close" type="button" class="icon-btn" style="width:32px;height:32px;">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+        <div id="delete-system-warning" class="system-warning-box hidden">
+          <svg class="w-5 h-5" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div>
+            <strong>Dikkat — Sistem / Uygulama Konumu!</strong>
+            <div id="delete-system-warning-text" style="margin-top:3px;font-size:12px;">Seçili öğelerden bazıları Windows veya Program Files içinde yer alıyor. Silmeden önce emin olun.</div>
+          </div>
+        </div>
+
+        <div id="delete-items-preview" class="delete-items-preview"></div>
+
+        <div class="delete-mode-group">
+          <label class="radio-card" id="delete-opt-recycle-card">
+            <div class="radio-card-row">
+              <input type="radio" name="deleteMode" value="recycle" id="radio-delete-recycle" checked>
+              <div>
+                <div style="font-weight:700;font-size:13px;">Geri Dönüşüm Kutusuna Gönder (Önerilen)</div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">Fikrinizi değiştirirseniz Windows Geri Dönüşüm Kutusu'ndan geri yükleyebilirsiniz.</div>
+              </div>
+            </div>
+          </label>
+          <label class="radio-card" id="delete-opt-permanent-card">
+            <div class="radio-card-row">
+              <input type="radio" name="deleteMode" value="permanent" id="radio-delete-permanent">
+              <div>
+                <div style="font-weight:700;font-size:13px;color:var(--red);">Kalıcı Olarak Sil (Anında Disk Alanı Aç)</div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">Geri Dönüşüm Kutusu atlanır; disk alanı anında açılır ancak geri alınamaz.</div>
+              </div>
+            </div>
+          </label>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="delete-modal-cancel" type="button" class="btn btn-ghost">İptal</button>
+        <button id="delete-modal-confirm" type="button" class="btn btn-danger">Sil ve Alan Aç</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADVANCED STORAGE ANALYTICS MODAL -->
+  <div id="analytics-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title">Gelişmiş Depolama Analitiği</h3>
+          <p id="analytics-subtitle" class="modal-subtitle">Kategori ve dosya uzantısı bazında disk dağılımı</p>
+        </div>
+        <button id="analytics-close" type="button" class="icon-btn" style="width:32px;height:32px;">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div id="analytics-body" class="modal-body"></div>
+      <div class="modal-foot">
+        <button id="analytics-ok" type="button" class="btn btn-primary">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPDATE CENTER MODAL (Built-in Auto-Updater) -->
+  <div id="update-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title">Güncelleme Merkezi</h3>
+          <p class="modal-subtitle">Tekrar kurulum yapmadan uygulamayı yerinde güncelleyin</p>
+        </div>
+        <button id="update-modal-close" type="button" class="icon-btn" style="width:32px;height:32px;" aria-label="Kapat">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:16px;">
+        <!-- App Status Grid -->
+        <div class="update-meta-grid">
+          <div class="update-meta-item">
+            <span class="update-meta-label">Mevcut Sürüm</span>
+            <span id="upd-current-ver" class="update-meta-value mono">v2.0.0</span>
+          </div>
+          <div class="update-meta-item">
+            <span class="update-meta-label">Yetki Modu</span>
+            <span id="upd-admin-mode" class="update-meta-value" style="color:var(--emerald);">Otomatik Yönetici</span>
+          </div>
+          <div class="update-meta-item">
+            <span class="update-meta-label">Masaüstü Motoru</span>
+            <span id="upd-engine-info" class="update-meta-value mono">WebView2</span>
+          </div>
+          <div class="update-meta-item" style="grid-column: 1 / -1;">
+            <span class="update-meta-label">Kurulum Konumu</span>
+            <span id="upd-install-dir" class="update-meta-value mono" style="font-size:11.5px;word-break:break-all;">-</span>
+          </div>
+        </div>
+
+        <!-- Update Status Banner -->
+        <div id="upd-status-card" class="update-status-card">
+          <div class="update-status-head">
+            <div style="min-width:0;flex:1;">
+              <div id="upd-status-title" class="update-status-title">Güncelleme Durumu Hazır</div>
+              <div id="upd-status-desc" class="update-status-desc">Yeni sürüm kontrol etmek için "Güncellemeleri Denetle" butonuna tıklayın veya bir güncelleme paketi seçin.</div>
+            </div>
+            <span id="upd-status-pill" class="update-status-pill">Hazır</span>
+          </div>
+          <div id="upd-release-notes" class="update-release-notes hidden"></div>
+          <div id="upd-progress-wrap" class="update-progress-wrap hidden">
+            <div class="update-progress-top">
+              <span id="upd-progress-msg">Hazırlanıyor...</span>
+              <span id="upd-progress-pct" class="mono">0%</span>
+            </div>
+            <div class="update-progress-track">
+              <div id="upd-progress-bar" class="update-progress-bar" style="width:0%;"></div>
+            </div>
+          </div>
+          <div class="update-actions-row">
+            <button id="btn-upd-check" type="button" class="btn btn-primary btn-sm">Güncellemeleri Denetle</button>
+            <button id="btn-upd-install-online" type="button" class="btn btn-emerald btn-sm hidden">Şimdi Güncelle ve Yeniden Başlat</button>
+            <button id="btn-upd-pick-local" type="button" class="btn btn-secondary btn-sm">Paket Dosyasından Güncelle (.zip / .exe)</button>
+          </div>
+        </div>
+
+        <!-- Update Source Configuration -->
+        <div class="update-config-card">
+          <div class="update-config-head">
+            <strong>Güncelleme Kaynağı Ayarları</strong>
+            <span style="font-size:11.5px;color:var(--text-muted);">GitHub Releases, update.json URL veya ortak klasör</span>
+          </div>
+          <div class="update-input-row">
+            <input id="upd-source-input" type="text" class="update-text-input" placeholder="Örn: kullanici/red-pc-stroge veya https://.../update.json veya C:\Updates\update.json" autocomplete="off">
+            <button id="btn-upd-save-cfg" type="button" class="btn btn-secondary btn-sm">Kaydet</button>
+          </div>
+          <label class="update-checkbox-row">
+            <input id="upd-autocheck" type="checkbox" checked>
+            <span>Uygulama açıldığında güncellemeleri otomatik kontrol et</span>
+          </label>
+          <div class="update-hint">
+            İpucu: Yeni sürüm oluşturmak için proje klasöründe <code>build-release.ps1</code> çalıştırın; üretilen <code>release/update.json</code> ve <code>.zip</code> dosyasını GitHub Releases'a, web sunucunuza veya paylaşılan bir klasöre koymanız yeterlidir.
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="update-modal-ok" type="button" class="btn btn-ghost">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
