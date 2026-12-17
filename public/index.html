@@ -632,7 +632,11 @@
           </div>
           <label class="update-checkbox-row">
             <input id="upd-autocheck" type="checkbox" checked>
-            <span>Uygulama açıldığında güncellemeleri otomatik kontrol et</span>
+            <span>Uygulama açıldığında GitHub'dan güncellemeleri otomatik kontrol et</span>
+          </label>
+          <label class="update-checkbox-row">
+            <input id="upd-autoinstall" type="checkbox">
+            <span>Yeni sürüm bulunduğunda sormadan otomatik indir ve kur</span>
           </label>
           <div class="update-hint">
             İpucu: Yeni sürüm oluşturmak için proje klasöründe <code>build-release.ps1</code> çalıştırın; üretilen <code>release/update.json</code> ve <code>.zip</code> dosyasını GitHub Releases'a, web sunucunuza veya paylaşılan bir klasöre koymanız yeterlidir.
@@ -641,6 +645,42 @@
       </div>
       <div class="modal-foot">
         <button id="update-modal-ok" type="button" class="btn btn-ghost">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STARTUP "UPDATE AVAILABLE" PROMPT MODAL -->
+  <div id="update-prompt-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" style="z-index:350;">
+    <div class="modal-card update-prompt-card">
+      <div class="update-prompt-hero">
+        <div class="update-prompt-icon">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="modal-title" style="font-size:17px;">Yeni Güncelleme Mevcut!</h3>
+          <p id="upd-prompt-sub" class="modal-subtitle">GitHub üzerinde daha yeni bir RED Pc Stroge sürümü bulundu.</p>
+        </div>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="update-prompt-ver-row">
+          <span id="upd-prompt-old" class="update-ver-chip mono">v2.0.0</span>
+          <span style="color:var(--text-muted);font-weight:700;">→</span>
+          <span id="upd-prompt-new" class="update-ver-chip is-new mono">v2.0.1</span>
+          <span id="upd-prompt-size" class="mono" style="margin-left:auto;font-size:11.5px;color:var(--text-muted);"></span>
+        </div>
+        <div id="upd-prompt-notes" class="update-release-notes hidden"></div>
+        <label class="update-checkbox-row" style="margin-top:2px;">
+          <input id="upd-prompt-autoinstall" type="checkbox">
+          <span>Bundan sonra yeni sürüm çıkınca sormadan otomatik indir ve kur</span>
+        </label>
+      </div>
+      <div class="modal-foot" style="justify-content:flex-end;gap:8px;">
+        <button id="btn-upd-prompt-later" type="button" class="btn btn-ghost">Sonra Hatırlat</button>
+        <button id="btn-upd-prompt-now" type="button" class="btn btn-emerald">Şimdi İndir ve Otomatik Kur</button>
       </div>
     </div>
   </div>
