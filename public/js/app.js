@@ -182,7 +182,18 @@ const els = {
   btnUpdPickLocal: $('btn-upd-pick-local'),
   updSourceInput: $('upd-source-input'),
   updAutoCheck: $('upd-autocheck'),
+  updAutoInstall: $('upd-autoinstall'),
   btnUpdSaveCfg: $('btn-upd-save-cfg'),
+
+  updatePromptModal: $('update-prompt-modal'),
+  updPromptSub: $('upd-prompt-sub'),
+  updPromptOld: $('upd-prompt-old'),
+  updPromptNew: $('upd-prompt-new'),
+  updPromptSize: $('upd-prompt-size'),
+  updPromptNotes: $('upd-prompt-notes'),
+  updPromptAutoInstall: $('upd-prompt-autoinstall'),
+  btnUpdPromptLater: $('btn-upd-prompt-later'),
+  btnUpdPromptNow: $('btn-upd-prompt-now'),
 };
 
 // ============================================================================
@@ -1695,8 +1706,11 @@ async function loadAppInfoAndAutoCheck() {
     if (els.updInstallDir) els.updInstallDir.textContent = info.installDir || '-';
 
     if (info.update) {
-      els.updSourceInput.value = info.update.sourceUrl || '';
+      els.updSourceInput.value = info.update.sourceUrl || 'REDA105/red-pc-stroge';
       els.updAutoCheck.checked = info.update.autoCheckOnStart !== false;
+      const autoInst = Boolean(info.update.autoInstallUpdates);
+      if (els.updAutoInstall) els.updAutoInstall.checked = autoInst;
+      if (els.updPromptAutoInstall) els.updPromptAutoInstall.checked = autoInst;
     }
 
     if (info.justUpdatedVersion) {
@@ -1704,9 +1718,9 @@ async function loadAppInfoAndAutoCheck() {
       logActivity('Uygulama Güncellendi', `Yeni sürüm: v${info.version}`, 0, 'success');
     }
 
-    // Silent background update check on startup if configured
-    if (info.update && info.update.autoCheckOnStart && info.update.sourceUrl) {
-      setTimeout(() => checkUpdates(true), 2200);
+    // Automatic GitHub update check on every startup
+    if (!info.update || info.update.autoCheckOnStart !== false) {
+      setTimeout(() => checkUpdates(true, true), 1000);
     }
   } catch {}
 }
@@ -1729,7 +1743,27 @@ function setUpdateStatusUI(title, desc, pillText, pillClass = '', isAvailable = 
   els.updStatusCard.classList.toggle('is-available', isAvailable);
 }
 
-async function checkUpdates(silent = false) {
+function openUpdatePromptModal(res) {
+  if (!res || !res.hasUpdate || state.isUpdating) return;
+  if (!els.updateModal.classList.contains('hidden')) return;
+  els.updPromptOld.textContent = `v${res.currentVersion}`;
+  els.updPromptNew.textContent = `v${res.latestVersion}`;
+  els.updPromptSize.textContent = res.fileSize > 0 ? formatBytes(res.fileSize) : '';
+  els.updPromptSub.textContent = `REDA105/red-pc-stroge üzerinde v${res.latestVersion} sürümü hazır.`;
+  if (res.notes) {
+    els.updPromptNotes.textContent = res.notes;
+    els.updPromptNotes.classList.remove('hidden');
+  } else {
+    els.updPromptNotes.classList.add('hidden');
+  }
+  els.updatePromptModal.classList.remove('hidden');
+}
+
+function closeUpdatePromptModal() {
+  els.updatePromptModal.classList.add('hidden');
+}
+
+async function checkUpdates(silent = false, fromStartup = false) {
   if (state.isUpdating) return;
   if (!silent) {
     els.btnUpdCheck.disabled = true;
@@ -1775,7 +1809,16 @@ async function checkUpdates(silent = false) {
         els.updReleaseNotes.classList.add('hidden');
       }
       if (silent) {
-        notify(`Yeni RED Pc Stroge sürümü hazır: v${res.latestVersion}`, 'info');
+        const autoInst = Boolean(els.updAutoInstall && els.updAutoInstall.checked);
+        if (fromStartup && autoInst && res.downloadUrl) {
+          notify(`Yeni sürüm (v${res.latestVersion}) otomatik indiriliyor...`, 'info');
+          openUpdateModal();
+          triggerInstallUpdate(res.downloadUrl, res.sha256, res.latestVersion);
+        } else if (fromStartup) {
+          openUpdatePromptModal(res);
+        } else {
+          notify(`Yeni RED Pc Stroge sürümü hazır: v${res.latestVersion}`, 'info');
+        }
       }
     } else {
       els.updateBadgeDot.classList.add('hidden');
@@ -1806,16 +1849,17 @@ async function checkUpdates(silent = false) {
   }
 }
 
-async function saveUpdateConfig() {
+async function saveUpdateConfig(silentToast = false, recheck = true) {
   try {
-    const sourceUrl = els.updSourceInput.value.trim();
+    const sourceUrl = els.updSourceInput.value.trim() || 'REDA105/red-pc-stroge';
     const autoCheckOnStart = Boolean(els.updAutoCheck.checked);
+    const autoInstallUpdates = Boolean(els.updAutoInstall && els.updAutoInstall.checked);
     await api('/api/update/config', {
       method: 'POST',
-      body: JSON.stringify({ sourceUrl, autoCheckOnStart }),
+      body: JSON.stringify({ sourceUrl, autoCheckOnStart, autoInstallUpdates }),
     });
-    notify('Güncelleme kaynağı ayarları kaydedildi.', 'success');
-    if (sourceUrl) {
+    if (!silentToast) notify('Güncelleme ayarları kaydedildi.', 'success');
+    if (recheck && sourceUrl) {
       await checkUpdates(false);
     }
   } catch (err) {
@@ -2081,7 +2125,30 @@ function bindEvents() {
   $('update-modal-ok').addEventListener('click', closeUpdateModal);
   els.updateModal.addEventListener('click', (e) => { if (e.target === els.updateModal) closeUpdateModal(); });
   els.btnUpdCheck.addEventListener('click', () => checkUpdates(false));
-  els.btnUpdSaveCfg.addEventListener('click', saveUpdateConfig);
+  els.btnUpdSaveCfg.addEventListener('click', () => saveUpdateConfig(false, true));
+  if (els.updAutoInstall) {
+    els.updAutoInstall.addEventListener('change', () => {
+      if (els.updPromptAutoInstall) els.updPromptAutoInstall.checked = els.updAutoInstall.checked;
+      saveUpdateConfig(true, false);
+    });
+  }
+  if (els.updAutoCheck) {
+    els.updAutoCheck.addEventListener('change', () => saveUpdateConfig(true, false));
+  }
+  if (els.updPromptAutoInstall) {
+    els.updPromptAutoInstall.addEventListener('change', () => {
+      if (els.updAutoInstall) els.updAutoInstall.checked = els.updPromptAutoInstall.checked;
+      saveUpdateConfig(true, false);
+    });
+  }
+  els.btnUpdPromptLater.addEventListener('click', closeUpdatePromptModal);
+  els.btnUpdPromptNow.addEventListener('click', () => {
+    closeUpdatePromptModal();
+    if (state.updateCheck && state.updateCheck.downloadUrl) {
+      openUpdateModal();
+      triggerInstallUpdate(state.updateCheck.downloadUrl, state.updateCheck.sha256, state.updateCheck.latestVersion);
+    }
+  });
   els.btnUpdPickLocal.addEventListener('click', pickAndInstallLocalPackage);
   els.btnUpdInstallOnline.addEventListener('click', () => {
     if (state.updateCheck && state.updateCheck.downloadUrl) {
@@ -2111,6 +2178,7 @@ function bindEvents() {
       hideContextMenu();
       closeDeleteModal();
       closeUpdateModal();
+      closeUpdatePromptModal();
       els.analyticsModal.classList.add('hidden');
       els.activityDrawer.classList.remove('is-open');
     }
