@@ -1,0 +1,89 @@
+name: Build & Publish Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Yeni sürüm numarası (ör: 2.1.0)'
+        required: true
+        type: string
+      notes:
+        description: 'Sürüm notları (isteğe bağlı)'
+        required: false
+        default: 'Hata düzeltmeleri ve iyileştirmeler.'
+        type: string
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version & release notes
+        id: meta
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $ver = "${{ inputs.version }}".Trim().TrimStart('v', 'V')
+            $notes = "${{ inputs.notes }}"
+          } else {
+            $ver = "${{ github.ref_name }}".Trim().TrimStart('v', 'V')
+            $notes = "RED Pc Stroge v$ver sürümü."
+          }
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "tag=v$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "notes=$notes" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Download Microsoft.Web.WebView2 SDK
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ProgressPreference = 'SilentlyContinue'
+          $ver = "1.0.4402.50"
+          New-Item -ItemType Directory -Force -Path native\lib | Out-Null
+          $tmpZip = Join-Path $env:TEMP "webview2.nupkg"
+          $tmpExt = Join-Path $env:TEMP "webview2_ext"
+          Invoke-WebRequest -Uri "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/$ver/microsoft.web.webview2.$ver.nupkg" -OutFile $tmpZip
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [System.IO.Compression.ZipFile]::ExtractToDirectory($tmpZip, $tmpExt)
+          Copy-Item (Get-ChildItem $tmpExt -Recurse -Filter "Microsoft.Web.WebView2.Core.dll" | Where-Object { $_.FullName -match "net462|net45" } | Select-Object -First 1).FullName native\lib\ -Force
+          Copy-Item (Get-ChildItem $tmpExt -Recurse -Filter "Microsoft.Web.WebView2.WinForms.dll" | Where-Object { $_.FullName -match "net462|net45" } | Select-Object -First 1).FullName native\lib\ -Force
+          Copy-Item (Get-ChildItem $tmpExt -Recurse -Filter "WebView2Loader.dll" | Where-Object { $_.FullName -match "win-x64" } | Select-Object -First 1).FullName native\lib\ -Force
+
+      - name: Build Setup & Update Package
+        shell: powershell
+        run: |
+          $ver = "${{ steps.meta.outputs.version }}"
+          $notes = "${{ steps.meta.outputs.notes }}"
+          $baseUrl = "https://github.com/${{ github.repository }}/releases/download/v$ver"
+          powershell -ExecutionPolicy Bypass -File .\build-setup.ps1 -Version $ver -ReleaseNotes $notes -DownloadBaseUrl $baseUrl
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.meta.outputs.version }}"
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $u = Get-Content .\release\update.json -Raw | ConvertFrom-Json
+          $body = @"
+          ### Yenilikler ($tag)
+          ${{ steps.meta.outputs.notes }}
+
+          **İlk kurulum için:** ``RED.Pc.Stroge.Setup.exe`` dosyasını indirip çalıştırın.
+          **Güncelleme paketi SHA256:** ``$($u.sha256)``
+          "@
+          gh release create $tag `
+            ".\release\RED Pc Stroge Setup.exe" `
+            ".\release\RED-Pc-Stroge-v$ver-update.zip" `
+            ".\release\update.json" `
+            --title "RED Pc Stroge $tag" `
+            --notes $body `
+            --latest
