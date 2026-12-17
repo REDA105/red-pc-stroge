@@ -1523,3 +1523,32 @@ body.has-inspector .list-col-date {
   padding: 1px 5px; border-radius: 5px;
   background: var(--bg-elevated); color: var(--accent-text);
 }
+
+/* Startup Update Prompt Modal */
+.update-prompt-card { max-width: 470px; width: 92vw; }
+.update-prompt-hero {
+  display: flex; align-items: center; gap: 14px;
+  padding: 20px 22px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(59, 130, 246, 0.06));
+}
+.update-prompt-icon {
+  width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff; box-shadow: 0 6px 18px rgba(16, 185, 129, 0.32);
+}
+.update-prompt-ver-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; border-radius: 12px;
+  background: var(--bg-subtle); border: 1px solid var(--border-subtle);
+}
+.update-ver-chip {
+  font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+  background: var(--bg-elevated); border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+}
+.update-ver-chip.is-new {
+  color: var(--emerald); border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.14);
+}
