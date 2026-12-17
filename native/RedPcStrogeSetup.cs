@@ -16,15 +16,15 @@ using Microsoft.Win32;
 [assembly: AssemblyDescription("RED Pc Stroge Windows Kurulum ve Kaldırma Sihirbazı")]
 [assembly: AssemblyCompany("REDA AI")]
 [assembly: AssemblyProduct("RED Pc Stroge")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.0.1.0")]
+[assembly: AssemblyFileVersion("2.0.1.0")]
 
 namespace RedPcStrogeSetup
 {
     internal static class Program
     {
         public const string AppName = "RED Pc Stroge";
-        public const string AppVersion = "2.0.0";
+        public const string AppVersion = "2.0.1";
         public const string Publisher = "REDA AI";
         public const string UninstallRegPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\RedPcStroge";
         public const string ExeName = "RED Pc Stroge.exe";

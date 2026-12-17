@@ -20,8 +20,8 @@ using Microsoft.VisualBasic.FileIO;
 [assembly: AssemblyDescription("REDA Cloud Unlimited arayüzlü, yerleşik WebView2 masaüstü disk analiz ve temizlik uygulaması")]
 [assembly: AssemblyCompany("REDA AI")]
 [assembly: AssemblyProduct("RED Pc Stroge")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.0.1.0")]
+[assembly: AssemblyFileVersion("2.0.1.0")]
 
 namespace RedPcStroge
 {
@@ -164,7 +164,7 @@ namespace RedPcStroge
 
     internal static class Program
     {
-        public const string AppVersion = "2.0.0";
+        public const string AppVersion = "2.0.1";
         private const int PreferredPort = 47891;
         private static readonly string AppDataDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),

@@ -18,8 +18,10 @@ namespace RedPcStroge
 {
     internal sealed class UpdateConfig
     {
-        public string sourceUrl = "";
+        public const string DefaultSourceUrl = "REDA105/red-pc-stroge";
+        public string sourceUrl = DefaultSourceUrl;
         public bool autoCheckOnStart = true;
+        public bool autoInstallUpdates = false;
         public string channel = "stable";
         public string lastCheckedUtc = "";
     }
@@ -85,8 +87,13 @@ namespace RedPcStroge
             if (string.IsNullOrWhiteSpace(json)) return;
             var d = CreateJson().Deserialize<Dictionary<string, object>>(json);
             if (d == null) return;
-            if (d.ContainsKey("sourceUrl") && d["sourceUrl"] != null) cfg.sourceUrl = Convert.ToString(d["sourceUrl"]).Trim();
+            if (d.ContainsKey("sourceUrl") && d["sourceUrl"] != null)
+            {
+                string su = Convert.ToString(d["sourceUrl"]).Trim();
+                if (!string.IsNullOrEmpty(su)) cfg.sourceUrl = su;
+            }
             if (d.ContainsKey("autoCheckOnStart") && d["autoCheckOnStart"] != null) cfg.autoCheckOnStart = Convert.ToBoolean(d["autoCheckOnStart"]);
+            if (d.ContainsKey("autoInstallUpdates") && d["autoInstallUpdates"] != null) cfg.autoInstallUpdates = Convert.ToBoolean(d["autoInstallUpdates"]);
             if (d.ContainsKey("channel") && d["channel"] != null) cfg.channel = Convert.ToString(d["channel"]).Trim();
             if (d.ContainsKey("lastCheckedUtc") && d["lastCheckedUtc"] != null) cfg.lastCheckedUtc = Convert.ToString(d["lastCheckedUtc"]).Trim();
         }
@@ -94,10 +101,13 @@ namespace RedPcStroge
         public static void SaveConfig(UpdateConfig cfg)
         {
             Directory.CreateDirectory(AppDataDir);
+            string src = (cfg.sourceUrl ?? "").Trim();
+            if (string.IsNullOrEmpty(src)) src = UpdateConfig.DefaultSourceUrl;
             string json = CreateJson().Serialize(new
             {
-                sourceUrl = (cfg.sourceUrl ?? "").Trim(),
+                sourceUrl = src,
                 autoCheckOnStart = cfg.autoCheckOnStart,
+                autoInstallUpdates = cfg.autoInstallUpdates,
                 channel = string.IsNullOrWhiteSpace(cfg.channel) ? "stable" : cfg.channel.Trim(),
                 lastCheckedUtc = cfg.lastCheckedUtc ?? ""
             });
@@ -111,8 +121,9 @@ namespace RedPcStroge
             {
                 ok = true,
                 currentVersion = Program.AppVersion,
-                sourceUrl = cfg.sourceUrl,
+                sourceUrl = string.IsNullOrWhiteSpace(cfg.sourceUrl) ? UpdateConfig.DefaultSourceUrl : cfg.sourceUrl,
                 autoCheckOnStart = cfg.autoCheckOnStart,
+                autoInstallUpdates = cfg.autoInstallUpdates,
                 channel = cfg.channel,
                 lastCheckedUtc = cfg.lastCheckedUtc,
                 isUpdating = _isUpdating,
@@ -124,8 +135,13 @@ namespace RedPcStroge
         public static object SaveConfigFromBody(Dictionary<string, object> body)
         {
             var cfg = LoadConfig();
-            if (body.ContainsKey("sourceUrl")) cfg.sourceUrl = Convert.ToString(body["sourceUrl"] ?? "").Trim();
+            if (body.ContainsKey("sourceUrl"))
+            {
+                string su = Convert.ToString(body["sourceUrl"] ?? "").Trim();
+                cfg.sourceUrl = string.IsNullOrEmpty(su) ? UpdateConfig.DefaultSourceUrl : su;
+            }
             if (body.ContainsKey("autoCheckOnStart")) cfg.autoCheckOnStart = Convert.ToBoolean(body["autoCheckOnStart"]);
+            if (body.ContainsKey("autoInstallUpdates")) cfg.autoInstallUpdates = Convert.ToBoolean(body["autoInstallUpdates"]);
             if (body.ContainsKey("channel")) cfg.channel = Convert.ToString(body["channel"] ?? "stable").Trim();
             SaveConfig(cfg);
             return GetConfigPayload();
